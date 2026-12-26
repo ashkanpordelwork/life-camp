@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge, Card } from '@/components/ui/Card';
+import { LifeCampLogo } from '@/components/ui/LifeCampLogo';
 import { useAppStore } from '@/store/useAppStore';
 
 interface IntroSlide {
@@ -75,9 +76,7 @@ export function IntroStoryScreen() {
             <ArrowRight className="h-4.5 w-4.5" />
           </button>
         ) : (
-          <span className="text-[13px] font-bold tracking-tight text-text-primary">
-            لایف کمپ
-          </span>
+          <LifeCampLogo size={28} withWordmark animated />
         )}
 
         <button

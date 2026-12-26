@@ -303,3 +303,59 @@
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.08));
 }
 
+/* Life Camp Logo — Approved Motion 2: Stepping Ascent (گام‌به‌گام) */
+@keyframes lc-step1 {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  18%,
+  55% {
+    opacity: 0.9;
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes lc-step2 {
+  0%,
+  14%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  32%,
+  72% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes lc-step3 {
+  0%,
+  30%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.82) translateY(1px);
+  }
+  48%,
+  78% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-1.5px);
+  }
+}
+
+.lc-logo-step .lc-step-1 {
+  transform-origin: 41px 44.5px;
+  animation: lc-step1 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.lc-logo-step .lc-step-2 {
+  transform-origin: 29px 33.5px;
+  animation: lc-step2 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.lc-logo-step .lc-step-3 {
+  transform-origin: 21px 20px;
+  animation: lc-step3 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}

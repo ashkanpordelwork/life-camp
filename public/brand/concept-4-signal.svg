@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="لایف کمپ — کانسپت ۴: نویز تا تمرکز">
+  <rect width="64" height="64" rx="18" fill="#0B0B0C" />
+  <!-- Scattered background thoughts (soft noise) -->
+  <circle cx="44" cy="21" r="3.2" fill="#FFFFFF" fill-opacity="0.28" />
+  <circle cx="47" cy="36" r="2.6" fill="#FFFFFF" fill-opacity="0.22" />
+  <circle cx="38" cy="45" r="3" fill="#FFFFFF" fill-opacity="0.26" />
+  <circle cx="21" cy="44" r="2.5" fill="#FFFFFF" fill-opacity="0.2" />
+  <circle cx="19" cy="22" r="2.8" fill="#FFFFFF" fill-opacity="0.25" />
+  <!-- One clear, grounded focus signal -->
+  <circle cx="30" cy="31" r="8.5" fill="#FFFFFF" />
+</svg>

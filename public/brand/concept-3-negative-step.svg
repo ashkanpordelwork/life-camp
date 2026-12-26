@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="لایف کمپ — کانسپت ۳: بلوک پله فضایی">
+  <rect width="64" height="64" rx="18" fill="#0B0B0C" />
+  <!-- Subtle origin space on the right (RTL start) -->
+  <circle cx="42" cy="24" r="6" fill="#FFFFFF" fill-opacity="0.34" />
+  <!-- Elevated single step block -->
+  <rect x="16" y="18" width="20" height="12" rx="6" fill="#FFFFFF" />
+  <!-- Grounded foundation bar -->
+  <rect x="16" y="34" width="32" height="12" rx="6" fill="#FFFFFF" />
+</svg>

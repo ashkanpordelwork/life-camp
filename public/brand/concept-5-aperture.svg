@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="لایف کمپ — کانسپت ۵: دریچه تمرکز">
+  <rect width="64" height="64" rx="18" fill="#0B0B0C" />
+  <!-- Calm viewfinder brackets framing one task -->
+  <path d="M 18 26 V 22 A 4 4 0 0 1 22 18 H 26" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round" />
+  <path d="M 38 18 H 42 A 4 4 0 0 1 46 22 V 26" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round" />
+  <path d="M 46 38 V 42 A 4 4 0 0 1 42 46 H 38" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round" />
+  <path d="M 26 46 H 22 A 4 4 0 0 1 18 42 V 38" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round" />
+  <!-- Single mission inside the frame -->
+  <circle cx="32" cy="32" r="7" fill="#FFFFFF" />
+</svg>

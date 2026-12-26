@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="لایف کمپ">
+  <style>
+    @keyframes lc-step1 {
+      0%, 100% { opacity: 0.35; transform: translateY(0); }
+      18%, 55% { opacity: 0.9; transform: translateY(-1.5px); }
+    }
+    @keyframes lc-step2 {
+      0%, 14%, 100% { opacity: 0.55; transform: translateY(0); }
+      32%, 72% { opacity: 1; transform: translateY(-1.5px); }
+    }
+    @keyframes lc-step3 {
+      0%, 30%, 100% { opacity: 0.45; transform: scale(0.82) translateY(1px); }
+      48%, 78% { opacity: 1; transform: scale(1.08) translateY(-1.5px); }
+    }
+    .s1 { transform-origin: 41px 44.5px; animation: lc-step1 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .s2 { transform-origin: 29px 33.5px; animation: lc-step2 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .s3 { transform-origin: 21px 20px; animation: lc-step3 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .s1, .s2, .s3 { animation: none; }
+    }
+  </style>
+  <rect width="64" height="64" rx="18" fill="#0B0B0C" />
+  <circle class="s3" cx="21" cy="20" r="5" fill="#FFFFFF" />
+  <rect class="s2" x="16" y="30" width="26" height="7" rx="3.5" fill="#FFFFFF" />
+  <rect class="s1" x="34" y="41" width="14" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.4" />
+</svg>
