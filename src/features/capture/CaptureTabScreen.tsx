@@ -75,8 +75,9 @@ export function CaptureTabScreen() {
           className="w-full rounded-2xl border border-black/10 bg-white/85 p-3.5 text-[16px] leading-6 text-text-primary placeholder:text-text-secondary/50 focus:border-black focus:outline-none"
         />
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-col gap-2">
           <Button
+            fullWidth
             loading={aiLoading}
             disabled={!rawText.trim()}
             icon={<Sparkles className="h-4 w-4" />}
@@ -86,6 +87,7 @@ export function CaptureTabScreen() {
           </Button>
           <Button
             variant="secondary"
+            fullWidth
             disabled={!rawText.trim() || aiLoading}
             icon={<Inbox className="h-4 w-4" />}
             onClick={() => void handleSaveInbox()}

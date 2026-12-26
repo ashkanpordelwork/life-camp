@@ -256,28 +256,30 @@ export function TodayScreen() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col gap-2">
             <Button
               variant="secondary"
-              className="min-h-[40px] px-3 text-[12px]"
-              icon={<RefreshCw className="h-3.5 w-3.5" />}
+              fullWidth
+              className="min-h-[44px] text-[14px]"
+              icon={<RefreshCw className="h-4 w-4" />}
               loading={aiLoading}
               onClick={() => void requestReschedule(missedMissions[0])}
             >
               تغییر زمان
             </Button>
             <Button
-              variant="tertiary"
-              className="min-h-[40px] px-3 text-[12px]"
+              variant="ghost"
+              fullWidth
+              className="min-h-[42px] text-[13px]"
               onClick={() => void archiveMissedWithoutGuilt()}
             >
-              پاک‌سازی بی‌عذاب
+              پاک‌سازی بدون عذاب وجدان
             </Button>
           </div>
         </Card>
       )}
 
-      {/* ONE Dominant "NOW" Spatial Card */}
+      {/* ONE Dominant "NOW" Spatial Card — Radical Calm, ONE primary CTA */}
       {primaryMission ? (
         <Card tone="elevated" className="relative overflow-hidden p-5">
           <div className="flex items-center justify-between gap-2">
@@ -326,8 +328,8 @@ export function TodayScreen() {
             />
           </div>
 
-          {/* Primary Launch Actions: 2-Min Launch Ramp + Full Start */}
-          <div className="mt-5 space-y-2">
+          {/* Single Dominant CTA + One Quiet Secondary Link */}
+          <div className="mt-6 flex flex-col gap-2">
             {activeSession?.missionId === primaryMission.id ? (
               <Button
                 fullWidth
@@ -346,24 +348,14 @@ export function TodayScreen() {
               </Button>
             )}
 
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="secondary"
-                className="min-h-[44px] px-3 text-[13px]"
-                icon={<Play className="h-3.5 w-3.5" />}
-                onClick={() => void startMissionFlow(primaryMission.id)}
-              >
-                شروع کامل
-              </Button>
-              <Button
-                variant="tertiary"
-                className="min-h-[44px] px-3 text-[13px]"
-                icon={<HelpCircle className="h-3.5 w-3.5" />}
-                onClick={() => openFrictionRouter(primaryMission)}
-              >
-                نمی‌تونم شروع کنم
-              </Button>
-            </div>
+            <button
+              type="button"
+              onClick={() => openFrictionRouter(primaryMission)}
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-medium text-text-secondary hover:bg-black/[0.04] hover:text-text-primary transition-colors cursor-pointer"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>نمی‌تونم شروع کنم</span>
+            </button>
           </div>
         </Card>
       ) : (
@@ -383,41 +375,41 @@ export function TodayScreen() {
         </Card>
       )}
 
-      {/* Decision paralysis buster + folded rest of day */}
+      {/* Single quiet toggle for the rest of today */}
       {otherOpen.length > 0 && (
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setRestExpanded((v) => !v)}
-              className="glass-card flex min-h-[46px] flex-1 items-center justify-between rounded-full px-4 text-[13px] font-medium text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-            >
-              <span>
-                بقیه امروز ({toPersianDigits(otherOpen.length)} مورد)
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  restExpanded ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={pickRandomMission}
-              aria-label="تو برام انتخاب کن"
-              className="glass-card flex h-[46px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold text-text-primary hover:bg-white/95 active:scale-95 transition-all cursor-pointer"
-            >
-              {selectedRouletteId ? (
-                <Shuffle className="h-4 w-4" />
-              ) : (
-                <Dices className="h-4 w-4" />
-              )}
-              <span>تو انتخاب کن</span>
-            </button>
-          </div>
+        <div className="space-y-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => setRestExpanded((v) => !v)}
+            className="glass-card flex min-h-[46px] w-full items-center justify-between rounded-full px-4 text-[13px] font-medium text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+          >
+            <span>
+              بقیه امروز ({toPersianDigits(otherOpen.length)} مورد)
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                restExpanded ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
 
           {restExpanded && (
             <div className="animate-spatial-enter space-y-2">
+              <Button
+                variant="secondary"
+                fullWidth
+                className="min-h-[44px] text-[13px]"
+                icon={
+                  selectedRouletteId ? (
+                    <Shuffle className="h-4 w-4" />
+                  ) : (
+                    <Dices className="h-4 w-4" />
+                  )
+                }
+                onClick={pickRandomMission}
+              >
+                بین این‌ها برام انتخاب کن
+              </Button>
               {otherOpen.map((mission) => (
                 <button
                   key={mission.id}

@@ -37,7 +37,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold leading-6 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black cursor-pointer disabled:cursor-not-allowed ${
+      className={`inline-flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-semibold leading-6 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black cursor-pointer disabled:cursor-not-allowed ${
         fullWidth ? 'w-full' : ''
       } ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}

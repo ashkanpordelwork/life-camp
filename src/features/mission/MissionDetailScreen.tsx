@@ -132,21 +132,23 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
             شروع مأموریت
           </Button>
 
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-col gap-2">
             <Button
               variant="secondary"
+              fullWidth
               loading={aiLoading}
               icon={<Sparkles className="h-4 w-4" />}
-              className="text-[13px]"
+              className="text-[14px]"
               onClick={() => void requestMakeEasier(mission)}
             >
               ساده‌ترش کن
             </Button>
             <Button
               variant="tertiary"
+              fullWidth
               loading={aiLoading}
               icon={<RefreshCw className="h-4 w-4" />}
-              className="text-[13px]"
+              className="text-[14px]"
               onClick={() => void requestReschedule(mission)}
             >
               تغییر زمان
