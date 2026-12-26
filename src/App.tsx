@@ -6,6 +6,7 @@ import { MobileFrame } from '@/components/ui/MobileFrame';
 import { AuthScreen } from '@/features/auth/AuthScreen';
 import { CaptureTabScreen } from '@/features/capture/CaptureTabScreen';
 import { ExecutionScreen } from '@/features/execution/ExecutionScreen';
+import { IntroStoryScreen } from '@/features/intro/IntroStoryScreen';
 import { MissionDetailScreen } from '@/features/mission/MissionDetailScreen';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
 import { PlanTabScreen } from '@/features/plan/PlanTabScreen';
@@ -119,6 +120,7 @@ export default function App() {
           key={view.name === 'tab' ? `tab-${view.tab}` : view.name}
           className="animate-spatial-enter flex flex-1 flex-col"
         >
+          {view.name === 'intro' && <IntroStoryScreen />}
           {view.name === 'tab' && view.tab === 'today' && <TodayScreen />}
           {view.name === 'tab' && view.tab === 'plan' && <PlanTabScreen />}
           {view.name === 'tab' && view.tab === 'capture' && <CaptureTabScreen />}

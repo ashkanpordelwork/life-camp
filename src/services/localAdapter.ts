@@ -15,7 +15,7 @@ import type {
   WorkspaceSnapshot,
 } from './contracts';
 
-const STORAGE_KEY = 'life_camp_workspace_v2';
+const STORAGE_KEY = 'life_camp_workspace_v3';
 const QUEUE_KEY = 'life_camp_sync_queue_v1';
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
@@ -32,6 +32,8 @@ export function createSeedWorkspace(): Omit<WorkspaceSnapshot, 'syncQueueCount'>
       quietHours: { start: '22:30', end: '07:30' },
       reducedMotion: false,
       lowEnergyToday: false,
+      brainState: 'normal',
+      introSeen: false,
     },
     createdAt: new Date().toISOString(),
   };

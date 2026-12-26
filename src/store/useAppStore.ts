@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import type {
+  BrainState,
   Camp,
   CaptureDraftItem,
   CaptureItem,
   DeadlineType,
   EnergyLevel,
   FocusSession,
+  FrictionKind,
   MakeEasierProposal,
   Mission,
   NavTab,
@@ -19,9 +21,10 @@ import { localAIService } from '@/services/aiAdapter';
 import { localAuthService, localDataRepository } from '@/services/localAdapter';
 
 export type AppView =
+  | { name: 'intro' }
   | { name: 'tab'; tab: NavTab }
   | { name: 'mission_detail'; missionId: string }
-  | { name: 'execution'; missionId: string }
+  | { name: 'execution'; missionId: string; isRamp?: boolean }
   | { name: 'auth' }
   | { name: 'onboarding' };
 
@@ -46,14 +49,19 @@ interface AppState {
   onboarding: OnboardingProfile | null;
   captureDrafts: CaptureDraftItem[];
   activeSession: FocusSession | null;
+  isRampSession: boolean;
+  brainState: BrainState;
   syncQueueCount: number;
   offlineSimulated: boolean;
   isBrowserOnline: boolean;
   view: AppView;
   toast: string | null;
+  selectedRouletteId: string | null;
+  lastWinMessage: string | null;
 
-  // Recovery / AI modals
+  // Recovery / Friction / AI modals
   aiLoading: boolean;
+  frictionMission: Mission | null;
   makeEasierProposal: MakeEasierProposal | null;
   schedulePreview: ScheduleAdjustmentPreview | null;
 
@@ -63,14 +71,24 @@ interface AppState {
   toggleOfflineSimulated: () => void;
   showToast: (message: string) => void;
   clearToast: () => void;
+  dismissWinCelebration: () => void;
 
   // Navigation
+  openIntro: () => void;
+  finishIntro: () => Promise<void>;
   goToTab: (tab: NavTab) => void;
   openMission: (missionId: string) => void;
   startMissionFlow: (missionId: string) => Promise<void>;
+  startTwoMinuteRamp: (missionId: string) => Promise<void>;
   openAuth: () => void;
   openOnboarding: () => void;
   goBackToToday: () => void;
+
+  // ADHD-native controls
+  setBrainState: (state: BrainState) => Promise<void>;
+  pickRandomMission: () => void;
+  archiveMissedWithoutGuilt: () => Promise<void>;
+  parkThought: (text: string) => Promise<void>;
 
   // Mission mutations
   createMission: (input: {
@@ -105,11 +123,16 @@ interface AppState {
   beginTimer: () => Promise<void>;
   pauseTimer: () => Promise<void>;
   resumeTimer: () => Promise<void>;
+  extendFocusSession: (extraMinutes: number) => Promise<void>;
   finishTimerPrompt: () => Promise<void>;
   recordOutcome: (outcome: SessionOutcome, partialNote?: string) => Promise<void>;
   exitExecution: () => void;
 
-  // Recovery & AI proposals (user-approved)
+  // Friction Router & Recovery proposals (user-approved)
+  openFrictionRouter: (mission: Mission) => void;
+  dismissFrictionRouter: () => void;
+  selectFrictionReason: (friction: FrictionKind) => Promise<void>;
+
   requestMakeEasier: (mission: Mission) => Promise<void>;
   acceptMakeEasier: () => Promise<void>;
   dismissMakeEasier: () => void;
@@ -128,6 +151,13 @@ interface AppState {
   resetDemo: () => Promise<void>;
 }
 
+const WIN_MESSAGES = [
+  'ایول! یه قدم واقعی برداشتی.',
+  'مغزت الان یه امتیاز دوپامین تمیز گرفت!',
+  'همین‌قدر آروم و بدون فشار، عالیه.',
+  'شروع کردن سخت‌ترین بخشه — و تو انجامش دادی.',
+];
+
 export const useAppStore = create<AppState>((set, get) => ({
   hydrated: false,
   user: null,
@@ -137,17 +167,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   onboarding: null,
   captureDrafts: [],
   activeSession: null,
+  isRampSession: false,
+  brainState: 'normal',
   syncQueueCount: 0,
   offlineSimulated: false,
   isBrowserOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
   view: { name: 'tab', tab: 'today' },
   toast: null,
+  selectedRouletteId: null,
+  lastWinMessage: null,
   aiLoading: false,
+  frictionMission: null,
   makeEasierProposal: null,
   schedulePreview: null,
 
   hydrate: async () => {
     const ws = await localDataRepository.loadWorkspace();
+    const shouldShowIntro = !ws.user.preferences.introSeen;
     set({
       hydrated: true,
       user: ws.user,
@@ -156,7 +192,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       captures: ws.captures,
       onboarding: ws.onboarding,
       activeSession: ws.activeSession,
+      brainState: ws.user.preferences.brainState ?? 'normal',
       syncQueueCount: ws.syncQueueCount,
+      view: shouldShowIntro ? { name: 'intro' } : { name: 'tab', tab: 'today' },
     });
   },
 
@@ -191,6 +229,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   clearToast: () => set({ toast: null }),
+  dismissWinCelebration: () => set({ lastWinMessage: null }),
+
+  openIntro: () => set({ view: { name: 'intro' } }),
+
+  finishIntro: async () => {
+    const updatedUser = await localDataRepository.updatePreferences({
+      introSeen: true,
+    });
+    set({ user: updatedUser, view: { name: 'tab', tab: 'today' } });
+  },
 
   goToTab: (tab) => set({ view: { name: 'tab', tab } }),
   openMission: (missionId) => set({ view: { name: 'mission_detail', missionId } }),
@@ -198,13 +246,66 @@ export const useAppStore = create<AppState>((set, get) => ({
   openOnboarding: () => set({ view: { name: 'onboarding' } }),
   goBackToToday: () => set({ view: { name: 'tab', tab: 'today' } }),
 
+  setBrainState: async (state) => {
+    set({ brainState: state, selectedRouletteId: null });
+    const user = await localDataRepository.updatePreferences({
+      brainState: state,
+      lowEnergyToday: state === 'foggy',
+    });
+    set({ user });
+    if (state === 'foggy') {
+      get().showToast('حالت مه‌آلود فعاله — فقط یه قدم سبک می‌آریم جلو.');
+    } else if (state === 'charged') {
+      get().showToast('انرژی بالاست! بزن بریم سراغ کار اصلی.');
+    }
+  },
+
+  pickRandomMission: () => {
+    const open = get().missions.filter(
+      (m) =>
+        m.status === 'ready' ||
+        m.status === 'planned' ||
+        m.status === 'in_progress' ||
+        m.status === 'partial',
+    );
+    if (open.length === 0) return;
+    const currentId = get().selectedRouletteId;
+    const pool = open.length > 1 ? open.filter((m) => m.id !== currentId) : open;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    set({ selectedRouletteId: chosen.id });
+    get().showToast(`این بار برات انتخاب کردم: «${chosen.title}»`);
+  },
+
+  archiveMissedWithoutGuilt: async () => {
+    const missed = get().missions.filter((m) => m.status === 'missed');
+    if (missed.length === 0) return;
+    for (const m of missed) {
+      await localDataRepository.saveMission({ ...m, status: 'skipped' });
+    }
+    const ws = await localDataRepository.loadWorkspace();
+    set({ missions: ws.missions, syncQueueCount: ws.syncQueueCount });
+    get().showToast('صفحه سبک شد! کارهای عقب‌افتاده بی‌سرصدا رفتن کنار.');
+  },
+
+  parkThought: async (text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    await localDataRepository.saveCapture({
+      rawText: trimmed,
+      status: 'inbox',
+    });
+    const ws = await localDataRepository.loadWorkspace();
+    set({ captures: ws.captures });
+    get().showToast('فکر پارک شد! بعداً سر فرصت می‌بینیش.');
+  },
+
   startMissionFlow: async (missionId) => {
     const { missions, activeSession } = get();
     const mission = missions.find((m) => m.id === missionId);
     if (!mission) return;
 
     if (activeSession && activeSession.missionId === missionId) {
-      set({ view: { name: 'execution', missionId } });
+      set({ view: { name: 'execution', missionId, isRamp: get().isRampSession } });
       return;
     }
 
@@ -219,7 +320,43 @@ export const useAppStore = create<AppState>((set, get) => ({
       endedAt: null,
     };
     await localDataRepository.saveSessionSnapshot(session);
-    set({ activeSession: session, view: { name: 'execution', missionId } });
+    set({
+      activeSession: session,
+      isRampSession: false,
+      view: { name: 'execution', missionId, isRamp: false },
+    });
+  },
+
+  startTwoMinuteRamp: async (missionId) => {
+    const mission = get().missions.find((m) => m.id === missionId);
+    if (!mission) return;
+
+    const session: FocusSession = {
+      id: `ramp-${Date.now()}`,
+      missionId,
+      plannedSeconds: 120,
+      accumulatedSeconds: 0,
+      startedAt: Date.now(),
+      status: 'active',
+      outcome: null,
+      endedAt: null,
+    };
+    await localDataRepository.saveSessionSnapshot(session);
+    if (mission.status !== 'in_progress') {
+      const saved = await localDataRepository.saveMission({
+        ...mission,
+        status: 'in_progress',
+      });
+      set((s) => ({
+        missions: s.missions.map((m) => (m.id === saved.id ? saved : m)),
+      }));
+    }
+    set({
+      activeSession: session,
+      isRampSession: true,
+      view: { name: 'execution', missionId, isRamp: true },
+    });
+    get().showToast('فقط ۲ دقیقه! هیچ قولی بیشتر از این ندادیم.');
   },
 
   createMission: async (input) => {
@@ -408,12 +545,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       campTitle,
       fallbackMissions,
     );
+    await localDataRepository.updatePreferences({ introSeen: true });
     set({
-      user: ws.user,
+      user: { ...ws.user, preferences: { ...ws.user.preferences, introSeen: true } },
       camp: ws.camp,
       missions: ws.missions,
       onboarding: ws.onboarding,
       activeSession: null,
+      isRampSession: false,
       view: { name: 'tab', tab: 'today' },
     });
     get().showToast(`کمپ «${ws.camp.title}» شروع شد.`);
@@ -426,9 +565,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated = await localDataRepository.updateCampStatus(nextStatus);
     set({ camp: updated });
     get().showToast(
-      nextStatus === 'paused'
-        ? 'کمپ موقتاً متوقف شد.'
-        : 'کمپ دوباره فعال شد.',
+      nextStatus === 'paused' ? 'کمپ موقتاً متوقف شد.' : 'کمپ دوباره فعال شد.',
     );
   },
 
@@ -481,6 +618,26 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ activeSession: session });
   },
 
+  extendFocusSession: async (extraMinutes) => {
+    const { activeSession } = get();
+    if (!activeSession) return;
+    const elapsed = computeElapsedSeconds(activeSession);
+    const session: FocusSession = {
+      ...activeSession,
+      plannedSeconds: elapsed + extraMinutes * 60,
+      accumulatedSeconds: elapsed,
+      startedAt: Date.now(),
+      status: 'active',
+    };
+    await localDataRepository.saveSessionSnapshot(session);
+    set({
+      activeSession: session,
+      isRampSession: false,
+      view: { name: 'execution', missionId: session.missionId, isRamp: false },
+    });
+    get().showToast(`عالیه! ${toPersianDigits(extraMinutes)} دقیقه دیگه اضافه شد.`);
+  },
+
   finishTimerPrompt: async () => {
     const { activeSession } = get();
     if (!activeSession) return;
@@ -516,21 +673,25 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     await localDataRepository.saveSessionSnapshot(null);
 
+    const winMsg = WIN_MESSAGES[Math.floor(Math.random() * WIN_MESSAGES.length)];
+
     set((s) => ({
       missions: s.missions.map((m) => (m.id === saved.id ? saved : m)),
       activeSession: null,
+      isRampSession: false,
       syncQueueCount: s.syncQueueCount + 1,
+      selectedRouletteId:
+        s.selectedRouletteId === saved.id ? null : s.selectedRouletteId,
     }));
 
     if (outcome === 'done') {
-      get().showToast('مأموریت انجام شد.');
-      set({ view: { name: 'tab', tab: 'today' } });
+      set({ view: { name: 'tab', tab: 'today' }, lastWinMessage: winMsg });
     } else if (outcome === 'partial') {
-      get().showToast('بخشی از کار ثبت شد؛ همین هم قدم ارزشمندی است.');
+      get().showToast('همین که یه بخشیش جلو رفت خودش بُرده.');
       set({ view: { name: 'tab', tab: 'today' } });
     } else {
       set({ view: { name: 'tab', tab: 'today' } });
-      void get().requestMakeEasier(saved);
+      get().openFrictionRouter(saved);
     }
   },
 
@@ -538,10 +699,20 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ view: { name: 'tab', tab: 'today' } });
   },
 
-  requestMakeEasier: async (mission) => {
-    set({ aiLoading: true });
-    const proposal = await localAIService.makeEasier(mission);
+  openFrictionRouter: (mission) => set({ frictionMission: mission }),
+  dismissFrictionRouter: () => set({ frictionMission: null }),
+
+  selectFrictionReason: async (friction) => {
+    const mission = get().frictionMission;
+    if (!mission) return;
+    set({ aiLoading: true, frictionMission: null });
+    const proposal = await localAIService.unblockMission(mission, friction);
     set({ aiLoading: false, makeEasierProposal: proposal });
+  },
+
+  requestMakeEasier: async (mission) => {
+    // Route directly through the smart 4-way friction diagnostic
+    set({ frictionMission: mission });
   },
 
   acceptMakeEasier: async () => {
@@ -572,8 +743,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       syncQueueCount: ws.syncQueueCount,
       makeEasierProposal: null,
     });
-    get().showToast('یک قدم کوچک ۵ دقیقه‌ای آماده شد.');
-    await get().startMissionFlow(micro.id);
+    if (makeEasierProposal.estimatedMinutes <= 2) {
+      await get().startTwoMinuteRamp(micro.id);
+    } else {
+      await get().startMissionFlow(micro.id);
+    }
   },
 
   dismissMakeEasier: () => set({ makeEasierProposal: null }),
@@ -645,12 +819,17 @@ export const useAppStore = create<AppState>((set, get) => ({
       onboarding: ws.onboarding,
       captureDrafts: [],
       activeSession: null,
+      isRampSession: false,
+      brainState: 'normal',
       syncQueueCount: 0,
       offlineSimulated: false,
+      frictionMission: null,
       makeEasierProposal: null,
       schedulePreview: null,
-      view: { name: 'tab', tab: 'today' },
+      lastWinMessage: null,
+      selectedRouletteId: null,
+      view: { name: 'intro' },
     });
-    get().showToast('داده‌های نمونه بازنشانی شدند.');
+    get().showToast('همه‌چیز از نو آماده شد!');
   },
 }));

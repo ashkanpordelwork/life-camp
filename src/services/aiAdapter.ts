@@ -2,6 +2,7 @@ import type {
   CaptureDraftItem,
   DeadlineType,
   EnergyLevel,
+  FrictionKind,
   MakeEasierProposal,
   Mission,
   ScheduleAdjustmentPreview,
@@ -157,5 +158,55 @@ export const localAIService: AIService = {
       definitionOfDone: `انجام بخش اصلی «${title}» و بستن آن برای امروز.`,
       selected: true,
     }));
+  },
+
+  async unblockMission(
+    mission: Mission,
+    friction: FrictionKind,
+  ): Promise<MakeEasierProposal> {
+    await new Promise((r) => setTimeout(r, 180));
+
+    if (friction === 'too_big') {
+      return {
+        parentMissionId: mission.id,
+        title: `فقط ۲ دقیقه از «${mission.title}»`,
+        definitionOfDone:
+          'قول می‌دیم بیشتر از ۲ دقیقه نشه؛ فقط درش رو باز کن و همون تیکه اولش رو لمس کن.',
+        estimatedMinutes: 2,
+        reason: 'مغز از کوه‌های بزرگ فرار می‌کنه، ولی با ۲ دقیقه هیچ‌وقت دعواش نمی‌شه.',
+      };
+    }
+
+    if (friction === 'unclear') {
+      return {
+        parentMissionId: mission.id,
+        title: `حرکت فیزیکی اول برای «${mission.title}»`,
+        definitionOfDone:
+          'فقط صفحه یا وسیله مرتبط را جلوی دستت باز کن و ۳ کلمه درباره قدم بعدی بنویس.',
+        estimatedMinutes: 3,
+        reason: 'وقتی کار مبهمه، انرژی توی حدس‌زدن هدر می‌ره. فقط یه حرکت فیزیکی ساده کافیه!',
+      };
+    }
+
+    if (friction === 'low_energy') {
+      return {
+        parentMissionId: mission.id,
+        title: 'یک لیوان آب + ۳ دقیقه نفس و کشش',
+        definitionOfDone:
+          'یکم از صفحه دور شو، شونه‌هات رو رها کن و بعد فقط اگر دوست داشتی برگرد.',
+        estimatedMinutes: 3,
+        reason: 'باتری خالی با زور زدن پر نمی‌شه. اول یه شارژ ریز بزن، هیچ عجله‌ای نیست.',
+      };
+    }
+
+    // distracted
+    return {
+      parentMissionId: mission.id,
+      title: `قرارداد ۲ دقیقه‌ای با حواس‌پرتی`,
+      definitionOfDone:
+        'فکر مزاحم رو پارک کن، فقط ۲ دقیقه اینجا بمون؛ بعدش اگه هنوز مهم بود سراغش برو.',
+      estimatedMinutes: 2,
+      reason: 'فکرهای وسط کار معمولاً مهم‌تر نیستن، فقط پرسرصداترینن! فعلاً پارک‌شون کن.',
+    };
   },
 };

@@ -176,6 +176,13 @@ export function AuthScreen() {
           <Button
             variant="secondary"
             fullWidth
+            onClick={() => useAppStore.getState().openIntro()}
+          >
+            دیدن دوباره معرفی اپ
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
             onClick={() => useAppStore.getState().openOnboarding()}
           >
             راه‌اندازی کمپ ۷ روزه جدید

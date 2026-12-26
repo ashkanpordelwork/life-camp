@@ -18,6 +18,9 @@ export type SessionOutcome = 'done' | 'partial' | 'stuck';
 
 export type NavTab = 'today' | 'plan' | 'capture' | 'progress';
 
+export type BrainState = 'charged' | 'normal' | 'foggy';
+export type FrictionKind = 'too_big' | 'unclear' | 'low_energy' | 'distracted';
+
 export interface UserPreferences {
   intensity: Intensity;
   focusMinutes: number;
@@ -27,6 +30,8 @@ export interface UserPreferences {
   };
   reducedMotion: boolean;
   lowEnergyToday: boolean;
+  brainState?: BrainState;
+  introSeen?: boolean;
 }
 
 export interface User {

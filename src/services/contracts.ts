@@ -3,6 +3,7 @@ import type {
   CaptureDraftItem,
   CaptureItem,
   FocusSession,
+  FrictionKind,
   MakeEasierProposal,
   Mission,
   MissionScheduleChange,
@@ -67,4 +68,8 @@ export interface AIService {
     rawText: string,
     scheduledDate: string,
   ): Promise<CaptureDraftItem[]>;
+  unblockMission(
+    mission: Mission,
+    friction: FrictionKind,
+  ): Promise<MakeEasierProposal>;
 }
