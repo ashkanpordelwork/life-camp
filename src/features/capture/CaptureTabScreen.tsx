@@ -45,11 +45,19 @@ export function CaptureTabScreen() {
 
   return (
     <div className="flex flex-1 flex-col gap-5 px-5 pb-28 pt-4">
-      <div className="text-start">
-        <h1 className="text-[24px] font-bold text-text-primary">ثبت سریع</h1>
-        <p className="mt-0.5 text-[13px] text-text-secondary">
-          هرچی توی ذهنته بنویس تا به قدم‌های قابل انجام تبدیلش کنیم
-        </p>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 text-start">
+          <h1 className="text-[24px] font-bold text-text-primary">ثبت سریع</h1>
+          <p className="mt-0.5 text-[13px] leading-6 text-text-secondary">
+            هرچی توی ذهنته بنویس تا به قدم‌های قابل انجام تبدیلش کنیم
+          </p>
+        </div>
+        <img
+          src="./illustrations/capture.jpg"
+          alt=""
+          aria-hidden="true"
+          className="peep-art animate-float-gentle h-24 w-24 shrink-0 object-contain"
+        />
       </div>
 
       {/* CAP-01: Brain Dump Input */}

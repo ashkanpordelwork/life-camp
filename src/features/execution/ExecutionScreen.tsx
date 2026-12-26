@@ -98,7 +98,11 @@ export function ExecutionScreen({ missionId }: { missionId: string }) {
 
       {/* Spatial frosted circular timer dial */}
       <div className="my-auto flex flex-col items-center justify-center py-6">
-        <div className="glass-card-elevated relative flex h-60 w-60 items-center justify-center rounded-full">
+        <div
+          className={`glass-card-elevated relative flex h-60 w-60 items-center justify-center rounded-full transition-shadow ${
+            session.status === 'active' ? 'animate-pulse-halo' : ''
+          }`}
+        >
           <svg
             className="h-[220px] w-[220px] -rotate-90"
             viewBox="0 0 200 200"

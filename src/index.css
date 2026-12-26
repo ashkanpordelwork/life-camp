@@ -164,3 +164,93 @@
   background-color: rgba(11, 11, 12, 0.16);
   border-radius: 9999px;
 }
+
+/* Lively yet calm Spatial UI micro-animations */
+@keyframes spatial-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(0.6deg);
+  }
+}
+
+@keyframes icon-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 22px 48px -18px rgba(0, 0, 0, 0.18),
+      0 0 0 0 rgba(11, 11, 12, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+  50% {
+    box-shadow:
+      0 22px 48px -18px rgba(0, 0, 0, 0.2),
+      0 0 0 12px rgba(11, 11, 12, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+}
+
+.animate-spatial-enter {
+  animation: spatial-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.2s ease-in-out infinite;
+}
+
+.animate-icon-pop {
+  animation: icon-pop 320ms cubic-bezier(0.32, 1.35, 0.42, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 2.8s ease-in-out infinite;
+}
+
+/* Open Peeps ink-on-white blend cleanly over frosted monochrome glass */
+.peep-art {
+  mix-blend-mode: multiply;
+  filter: contrast(1.06);
+  user-select: none;
+  pointer-events: none;
+}
+

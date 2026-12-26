@@ -122,8 +122,16 @@ export function OnboardingScreen() {
         {/* Step 1: Welcome (ONB-01 / ONB-02) */}
         {step === 1 && (
           <Card tone="elevated" className="space-y-4">
-            <Badge tone="primary">شروع کمپ جدید</Badge>
-            <h2 className="text-[26px] font-bold leading-10 text-text-primary">
+            <div className="flex items-center justify-between">
+              <Badge tone="primary">شروع کمپ جدید</Badge>
+            </div>
+            <img
+              src="./illustrations/welcome.jpg"
+              alt=""
+              aria-hidden="true"
+              className="peep-art animate-float-gentle mx-auto h-40 w-40 object-contain"
+            />
+            <h2 className="text-center text-[26px] font-bold leading-10 text-text-primary">
               هر بار، فقط یک قدم.
             </h2>
             <p className="text-[14px] leading-7 text-text-secondary">

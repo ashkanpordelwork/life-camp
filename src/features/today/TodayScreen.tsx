@@ -99,32 +99,37 @@ export function TodayScreen() {
         </button>
       </div>
 
-      {/* Camp compact progress card */}
-      <Card tone="soft" className="p-4">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div className="text-start">
-            <span className="text-[14px] font-semibold text-text-primary">
-              کمپ «{camp.title}»
-            </span>
-            <span className="mx-1.5 text-text-secondary/40">·</span>
-            <span className="text-[13px] text-text-secondary">
+      {/* Camp compact progress card with Open Peeps character */}
+      <Card tone="soft" className="relative overflow-hidden p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-2.5 text-start">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[14px] font-semibold text-text-primary">
+                کمپ «{camp.title}»
+              </span>
+              <Badge tone="primary">
+                {user.preferences.lowEnergyToday ? 'حالت سبک' : 'متعادل'}
+              </Badge>
+            </div>
+            <p className="text-[12px] text-text-secondary">
               روز {toPersianDigits(camp.currentDay)} از{' '}
-              {toPersianDigits(camp.totalDays)}
-            </span>
+              {toPersianDigits(camp.totalDays)} ·{' '}
+              {toPersianDigits(completedCount)} از{' '}
+              {toPersianDigits(missions.length)} مأموریت انجام شده
+            </p>
+            <ProgressBar
+              value={completedCount}
+              max={Math.max(missions.length, 1)}
+              label="پیشرفت مأموریت‌های امروز"
+            />
           </div>
-          <Badge tone="primary">
-            {user.preferences.lowEnergyToday ? 'حالت سبک' : 'متعادل'}
-          </Badge>
+          <img
+            src="./illustrations/today.jpg"
+            alt=""
+            aria-hidden="true"
+            className="peep-art animate-float-gentle h-24 w-24 shrink-0 object-contain"
+          />
         </div>
-        <ProgressBar
-          value={completedCount}
-          max={Math.max(missions.length, 1)}
-          label="پیشرفت مأموریت‌های امروز"
-        />
-        <p className="mt-2 text-[12px] text-text-secondary">
-          {toPersianDigits(completedCount)} از {toPersianDigits(missions.length)}{' '}
-          مأموریت امروز انجام شده
-        </p>
       </Card>
 
       {/* TDY-05: Missed mission gentle recovery banner */}
@@ -229,9 +234,14 @@ export function TodayScreen() {
           </p>
         </Card>
       ) : (
-        <Card tone="elevated" className="py-9 text-center">
-          <CheckCircle2 className="mx-auto h-10 w-10 text-text-primary" />
-          <h2 className="mt-3 text-[20px] font-bold text-text-primary">
+        <Card tone="elevated" className="py-7 text-center">
+          <img
+            src="./illustrations/done.jpg"
+            alt=""
+            aria-hidden="true"
+            className="peep-art animate-float-gentle mx-auto h-36 w-36 object-contain"
+          />
+          <h2 className="mt-2 text-[20px] font-bold text-text-primary">
             کارهای امروزت انجام شد
           </h2>
           <p className="mt-1 text-[14px] leading-6 text-text-secondary">

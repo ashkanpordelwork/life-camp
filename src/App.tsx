@@ -115,20 +115,25 @@ export default function App() {
           />
         </div>
 
-        {view.name === 'tab' && view.tab === 'today' && <TodayScreen />}
-        {view.name === 'tab' && view.tab === 'plan' && <PlanTabScreen />}
-        {view.name === 'tab' && view.tab === 'capture' && <CaptureTabScreen />}
-        {view.name === 'tab' && view.tab === 'progress' && (
-          <ProgressTabScreen />
-        )}
-        {view.name === 'mission_detail' && (
-          <MissionDetailScreen missionId={view.missionId} />
-        )}
-        {view.name === 'execution' && (
-          <ExecutionScreen missionId={view.missionId} />
-        )}
-        {view.name === 'auth' && <AuthScreen />}
-        {view.name === 'onboarding' && <OnboardingScreen />}
+        <div
+          key={view.name === 'tab' ? `tab-${view.tab}` : view.name}
+          className="animate-spatial-enter flex flex-1 flex-col"
+        >
+          {view.name === 'tab' && view.tab === 'today' && <TodayScreen />}
+          {view.name === 'tab' && view.tab === 'plan' && <PlanTabScreen />}
+          {view.name === 'tab' && view.tab === 'capture' && <CaptureTabScreen />}
+          {view.name === 'tab' && view.tab === 'progress' && (
+            <ProgressTabScreen />
+          )}
+          {view.name === 'mission_detail' && (
+            <MissionDetailScreen missionId={view.missionId} />
+          )}
+          {view.name === 'execution' && (
+            <ExecutionScreen missionId={view.missionId} />
+          )}
+          {view.name === 'auth' && <AuthScreen />}
+          {view.name === 'onboarding' && <OnboardingScreen />}
+        </div>
       </main>
 
       {/* Floating Spatial Dock (hidden in focus mode, mission detail & auth) */}
@@ -146,7 +151,7 @@ export default function App() {
           aria-live="polite"
           className="pointer-events-none absolute inset-x-4 bottom-24 z-40 flex justify-center"
         >
-          <div className="glass-dark-pill rounded-full px-4 py-2.5 text-[13px] font-medium text-white">
+          <div className="glass-dark-pill animate-toast-in rounded-full px-4 py-2.5 text-[13px] font-medium text-white">
             {toast}
           </div>
         </div>
