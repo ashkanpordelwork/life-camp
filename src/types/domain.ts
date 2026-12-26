@@ -113,6 +113,36 @@ export interface ScheduleAdjustmentPreview {
   changes: MissionScheduleChange[];
 }
 
+export interface CaptureDraftItem {
+  id: string;
+  title: string;
+  estimatedMinutes: number;
+  scheduledTime: string;
+  scheduledDate: string;
+  deadlineType: DeadlineType;
+  energyLevel: EnergyLevel;
+  definitionOfDone: string;
+  selected: boolean;
+}
+
+export interface CaptureItem {
+  id: string;
+  rawText: string;
+  createdAt: string;
+  status: 'inbox' | 'scheduled';
+}
+
+export interface OnboardingProfile {
+  completed: boolean;
+  displayName: string;
+  challenges: string[];
+  lifeAreas: string[];
+  availability: 'morning' | 'afternoon' | 'evening' | 'flexible';
+  intensity: Intensity;
+  focusMinutes: number;
+  notificationsEnabled: boolean;
+}
+
 export interface ServiceError {
   messageFa: string;
   retryable: boolean;

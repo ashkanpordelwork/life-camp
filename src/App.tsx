@@ -4,13 +4,12 @@ import { BottomNav } from '@/components/ui/BottomNav';
 import { OfflineBanner } from '@/components/ui/Header';
 import { MobileFrame } from '@/components/ui/MobileFrame';
 import { AuthScreen } from '@/features/auth/AuthScreen';
+import { CaptureTabScreen } from '@/features/capture/CaptureTabScreen';
 import { ExecutionScreen } from '@/features/execution/ExecutionScreen';
 import { MissionDetailScreen } from '@/features/mission/MissionDetailScreen';
-import {
-  CaptureTabScreen,
-  PlanTabScreen,
-  ProgressTabScreen,
-} from '@/features/placeholders/PhaseTwoTabs';
+import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
+import { PlanTabScreen } from '@/features/plan/PlanTabScreen';
+import { ProgressTabScreen } from '@/features/progress/ProgressTabScreen';
 import { RecoverySheets } from '@/features/recovery/RecoverySheets';
 import { TodayScreen } from '@/features/today/TodayScreen';
 import { useAppStore } from '@/store/useAppStore';
@@ -129,6 +128,7 @@ export default function App() {
           <ExecutionScreen missionId={view.missionId} />
         )}
         {view.name === 'auth' && <AuthScreen />}
+        {view.name === 'onboarding' && <OnboardingScreen />}
       </main>
 
       {/* Floating Spatial Dock (hidden in focus mode, mission detail & auth) */}

@@ -1,8 +1,10 @@
 import type {
   Camp,
+  CaptureItem,
   FocusSession,
   Mission,
   MissionScheduleChange,
+  OnboardingProfile,
   SyncQueueItem,
   User,
 } from '@/types/domain';
@@ -13,7 +15,7 @@ import type {
   WorkspaceSnapshot,
 } from './contracts';
 
-const STORAGE_KEY = 'life_camp_workspace_v1';
+const STORAGE_KEY = 'life_camp_workspace_v2';
 const QUEUE_KEY = 'life_camp_sync_queue_v1';
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
@@ -47,9 +49,6 @@ export function createSeedWorkspace(): Omit<WorkspaceSnapshot, 'syncQueueCount'>
 
   const now = new Date().toISOString();
 
-  /**
-   * Sample Persian dataset from docs/design/RTL-LOCALIZATION.md
-   */
   const missions: Mission[] = [
     {
       id: 'm-1',
@@ -139,10 +138,23 @@ export function createSeedWorkspace(): Omit<WorkspaceSnapshot, 'syncQueueCount'>
     },
   ];
 
+  const onboarding: OnboardingProfile = {
+    completed: true,
+    displayName: 'آرش',
+    challenges: ['شروع کردن کارها'],
+    lifeAreas: ['کار و تمرکز', 'نظم روزانه'],
+    availability: 'morning',
+    intensity: 'balanced',
+    focusMinutes: 25,
+    notificationsEnabled: false,
+  };
+
   return {
     user,
     camp,
     missions,
+    captures: [],
+    onboarding,
     activeSession: null,
   };
 }
@@ -178,7 +190,11 @@ function enqueue(item: Omit<SyncQueueItem, 'id' | 'createdAt' | 'synced'>): void
 function getOrSeed(): Omit<WorkspaceSnapshot, 'syncQueueCount'> {
   const stored = readJson<Omit<WorkspaceSnapshot, 'syncQueueCount'>>(STORAGE_KEY);
   if (stored?.user && stored?.camp && Array.isArray(stored.missions)) {
-    return stored;
+    return {
+      ...stored,
+      captures: Array.isArray(stored.captures) ? stored.captures : [],
+      onboarding: stored.onboarding ?? createSeedWorkspace().onboarding,
+    };
   }
   const seed = createSeedWorkspace();
   writeJson(STORAGE_KEY, seed);
@@ -269,6 +285,30 @@ export const localDataRepository: DataRepository = {
     return next;
   },
 
+  async createMission(
+    mission: Omit<Mission, 'id' | 'updatedAt'>,
+  ): Promise<Mission> {
+    const ws = getOrSeed();
+    const maxOrder = ws.missions.reduce((max, m) => Math.max(max, m.order), 0);
+    const created: Mission = {
+      ...mission,
+      id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      order: mission.order || maxOrder + 1,
+      updatedAt: new Date().toISOString(),
+    };
+    const missions = [...ws.missions, created].sort((a, b) =>
+      a.scheduledTime.localeCompare(b.scheduledTime),
+    );
+    writeJson(STORAGE_KEY, { ...ws, missions });
+    enqueue({
+      entity: 'mission',
+      entityId: created.id,
+      operation: 'upsert',
+      payload: created,
+    });
+    return created;
+  },
+
   async createMicroMission(
     parentId: string,
     micro: Omit<Mission, 'id' | 'updatedAt'>,
@@ -280,7 +320,6 @@ export const localDataRepository: DataRepository = {
       parentMissionId: parentId,
       updatedAt: new Date().toISOString(),
     };
-    // Place micro-action right before the parent mission and mark it ready
     const parent = ws.missions.find((m) => m.id === parentId);
     const parentOrder = parent ? parent.order : 0;
     const adjusted = ws.missions.map((m) =>
@@ -348,6 +387,83 @@ export const localDataRepository: DataRepository = {
     writeJson(STORAGE_KEY, { ...ws, activeSession: session });
   },
 
+  async saveCapture(
+    item: Omit<CaptureItem, 'id' | 'createdAt'>,
+  ): Promise<CaptureItem> {
+    const ws = getOrSeed();
+    const created: CaptureItem = {
+      ...item,
+      id: `cap-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      createdAt: new Date().toISOString(),
+    };
+    const captures = [created, ...ws.captures].slice(0, 30);
+    writeJson(STORAGE_KEY, { ...ws, captures });
+    return created;
+  },
+
+  async markCaptureScheduled(captureId: string): Promise<void> {
+    const ws = getOrSeed();
+    const captures = ws.captures.map((c) =>
+      c.id === captureId ? { ...c, status: 'scheduled' as const } : c,
+    );
+    writeJson(STORAGE_KEY, { ...ws, captures });
+  },
+
+  async completeOnboarding(
+    profile: OnboardingProfile,
+    campTitle: string,
+    initialMissions: Omit<Mission, 'id' | 'updatedAt' | 'campId'>[],
+  ): Promise<WorkspaceSnapshot> {
+    const ws = getOrSeed();
+    const now = new Date().toISOString();
+    const user: User = {
+      ...ws.user,
+      displayName: profile.displayName.trim() || ws.user.displayName,
+      preferences: {
+        ...ws.user.preferences,
+        intensity: profile.intensity,
+        focusMinutes: profile.focusMinutes,
+        lowEnergyToday: false,
+      },
+    };
+    const camp: Camp = {
+      id: `camp-${Date.now()}`,
+      userId: user.id,
+      title: campTitle.trim() || 'شروع دوباره',
+      startDate: TODAY_ISO,
+      totalDays: 7,
+      currentDay: 1,
+      intensity: profile.intensity,
+      status: 'active',
+    };
+    const missions: Mission[] = initialMissions.map((m, idx) => ({
+      ...m,
+      id: `m-onb-${Date.now()}-${idx}`,
+      campId: camp.id,
+      status: idx === 0 ? 'ready' : 'planned',
+      order: idx + 1,
+      updatedAt: now,
+    }));
+    const nextWs = {
+      ...ws,
+      user,
+      camp,
+      missions,
+      onboarding: { ...profile, completed: true },
+      activeSession: null,
+    };
+    writeJson(STORAGE_KEY, nextWs);
+    const queue = readJson<SyncQueueItem[]>(QUEUE_KEY) ?? [];
+    return { ...nextWs, syncQueueCount: queue.filter((q) => !q.synced).length };
+  },
+
+  async updateCampStatus(status: Camp['status']): Promise<Camp> {
+    const ws = getOrSeed();
+    const camp: Camp = { ...ws.camp, status };
+    writeJson(STORAGE_KEY, { ...ws, camp });
+    return camp;
+  },
+
   async resetDemoData(): Promise<WorkspaceSnapshot> {
     const seed = createSeedWorkspace();
     writeJson(STORAGE_KEY, seed);
@@ -356,7 +472,6 @@ export const localDataRepository: DataRepository = {
   },
 
   async flushSyncQueue(): Promise<number> {
-    // Ready to replay against cloud backend once connected
     writeJson(QUEUE_KEY, []);
     return 0;
   },

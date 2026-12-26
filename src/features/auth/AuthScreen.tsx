@@ -174,6 +174,13 @@ export function AuthScreen() {
 
         <div className="mt-auto space-y-2 pt-2">
           <Button
+            variant="secondary"
+            fullWidth
+            onClick={() => useAppStore.getState().openOnboarding()}
+          >
+            راه‌اندازی کمپ ۷ روزه جدید
+          </Button>
+          <Button
             variant="tertiary"
             fullWidth
             icon={<RotateCcw className="h-4 w-4" />}
