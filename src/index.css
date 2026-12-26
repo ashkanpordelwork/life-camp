@@ -32,6 +32,7 @@
     color: var(--color-text-primary);
     background-color: #e9e9ec;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -46,6 +47,13 @@
   textarea,
   select {
     font-family: inherit;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus while keeping pinch-zoom accessible */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
   }
 
   @media (prefers-reduced-motion: reduce) {

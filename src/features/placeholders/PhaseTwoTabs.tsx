@@ -106,7 +106,7 @@ export function CaptureTabScreen() {
         <textarea
           rows={5}
           placeholder="مثلاً: باید قبض برق رو پرداخت کنم، به مامان زنگ بزنم و یه پروژه برای پورتفولیو انتخاب کنم..."
-          className="w-full rounded-2xl border border-black/10 bg-white/80 p-3.5 text-[14px] leading-6 text-text-primary placeholder:text-text-secondary/55 focus:border-black focus:outline-none"
+          className="w-full rounded-2xl border border-black/10 bg-white/80 p-3.5 text-[16px] leading-6 text-text-primary placeholder:text-text-secondary/55 focus:border-black focus:outline-none"
         />
         <p className="text-[12px] leading-5 text-text-secondary">
           در فاز ۲، این متن توسط AIService به مأموریت‌های کوچک تبدیل می‌شود و

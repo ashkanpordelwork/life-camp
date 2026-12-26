@@ -180,7 +180,7 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
               type="text"
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
-              className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[15px] text-text-primary focus:border-black focus:outline-none"
+              className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
             />
           </div>
 
@@ -195,7 +195,7 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
                 max={180}
                 value={draftMinutes}
                 onChange={(e) => setDraftMinutes(Number(e.target.value))}
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[15px] text-text-primary focus:border-black focus:outline-none"
+                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
               />
             </div>
             <div>
@@ -207,7 +207,7 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
                 value={draftTime}
                 onChange={(e) => setDraftTime(e.target.value)}
                 dir="ltr"
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[15px] text-text-primary focus:border-black focus:outline-none"
+                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
               />
             </div>
           </div>

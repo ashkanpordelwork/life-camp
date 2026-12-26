@@ -174,7 +174,7 @@ export function ExecutionScreen({ missionId }: { missionId: string }) {
                 value={partialNote}
                 onChange={(e) => setPartialNote(e.target.value)}
                 placeholder="چه مقدارش انجام شد؟ (اختیاری)"
-                className="w-full rounded-2xl border border-black/10 bg-white/80 p-3 text-[14px] text-text-primary placeholder:text-text-secondary/60 focus:border-black focus:outline-none"
+                className="w-full rounded-2xl border border-black/10 bg-white/80 p-3 text-[16px] text-text-primary placeholder:text-text-secondary/60 focus:border-black focus:outline-none"
               />
               <Button
                 fullWidth
