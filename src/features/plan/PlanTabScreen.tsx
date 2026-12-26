@@ -206,79 +206,114 @@ export function PlanTabScreen() {
         )}
       </section>
 
-      {/* Add mission bottom sheet (iOS 16px+ inputs) */}
+      {/* Add mission bottom sheet (iOS-safe, tactile Spatial layout) */}
       <BottomSheet
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="افزودن مأموریت جدید"
         subtitle="یک قدم مشخص و کوچک برای امروز اضافه کن."
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
+          {/* Title */}
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
+            <label
+              htmlFor="new-mission-title"
+              className="mb-2 block text-[13px] font-semibold text-text-secondary"
+            >
               عنوان مأموریت
             </label>
             <input
+              id="new-mission-title"
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="مثلاً: مرور نوت‌های جلسه"
-              className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/85 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
+              className="h-[50px] w-full rounded-2xl border border-black/10 bg-white px-4 text-[16px] text-text-primary placeholder:text-text-secondary/45 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:border-black focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
-                زمان (دقیقه)
-              </label>
-              <input
-                type="number"
-                min={5}
-                max={180}
-                value={newMinutes}
-                onChange={(e) => setNewMinutes(Number(e.target.value))}
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/85 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
-              />
+          {/* Duration quick chips */}
+          <div>
+            <span className="mb-2 block text-[13px] font-semibold text-text-secondary">
+              مدت‌زمان
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {[10, 15, 20, 25, 30, 45].map((mins) => {
+                const active = newMinutes === mins;
+                return (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => setNewMinutes(mins)}
+                    className={`min-h-[42px] rounded-2xl text-[13px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'glass-dark-pill'
+                        : 'border border-black/[0.08] bg-white/85 text-text-primary hover:bg-white'
+                    }`}
+                  >
+                    {formatMinutes(mins)}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
-                ساعت شروع
-              </label>
+          </div>
+
+          {/* Full-width iOS-safe time row */}
+          <div>
+            <label
+              htmlFor="new-mission-time"
+              className="mb-2 block text-[13px] font-semibold text-text-secondary"
+            >
+              ساعت شروع
+            </label>
+            <div className="flex h-[50px] w-full items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus-within:border-black">
+              <Clock
+                className="h-4.5 w-4.5 shrink-0 text-text-secondary"
+                aria-hidden="true"
+              />
               <input
+                id="new-mission-time"
                 type="time"
                 dir="ltr"
                 value={newTime}
                 onChange={(e) => setNewTime(e.target.value)}
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/85 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-end text-[16px] font-semibold text-text-primary focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            {(['soft', 'hard'] as const).map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setNewDeadline(type)}
-                className={`min-h-[44px] rounded-full border text-[13px] font-semibold transition-all cursor-pointer ${
-                  newDeadline === type
-                    ? 'glass-dark-pill border-transparent'
-                    : 'border-black/10 bg-white/75 text-text-secondary'
-                }`}
-              >
-                {type === 'soft' ? 'بازه پیشنهادی' : 'مهلت قطعی'}
-              </button>
-            ))}
+          {/* Segmented deadline selector */}
+          <div>
+            <span className="mb-2 block text-[13px] font-semibold text-text-secondary">
+              نوع زمان‌بندی
+            </span>
+            <div className="grid grid-cols-2 rounded-full border border-black/[0.06] bg-black/[0.05] p-1">
+              {(['soft', 'hard'] as const).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setNewDeadline(type)}
+                  className={`min-h-[42px] rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                    newDeadline === type
+                      ? 'glass-dark-pill'
+                      : 'text-text-secondary hover:text-text-primary'
+                  }`}
+                >
+                  {type === 'soft' ? 'بازه پیشنهادی' : 'مهلت قطعی'}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <Button
-            fullWidth
-            disabled={!newTitle.trim()}
-            onClick={() => void handleAdd()}
-          >
-            افزودن به برنامه امروز
-          </Button>
+          <div className="pt-1">
+            <Button
+              fullWidth
+              disabled={!newTitle.trim()}
+              onClick={() => void handleAdd()}
+            >
+              افزودن به برنامه امروز
+            </Button>
+          </div>
         </div>
       </BottomSheet>
     </div>

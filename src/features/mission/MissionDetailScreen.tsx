@@ -171,61 +171,85 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
         onClose={() => setEditOpen(false)}
         title="ویرایش مأموریت"
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
+            <label
+              htmlFor="edit-mission-title"
+              className="mb-2 block text-[13px] font-semibold text-text-secondary"
+            >
               عنوان مأموریت
             </label>
             <input
+              id="edit-mission-title"
               type="text"
               value={draftTitle}
               onChange={(e) => setDraftTitle(e.target.value)}
-              className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
+              className="h-[50px] w-full rounded-2xl border border-black/10 bg-white px-4 text-[16px] text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:border-black focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
-                زمان تخمینی (دقیقه)
-              </label>
-              <input
-                type="number"
-                min={5}
-                max={180}
-                value={draftMinutes}
-                onChange={(e) => setDraftMinutes(Number(e.target.value))}
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
-              />
+          <div>
+            <span className="mb-2 block text-[13px] font-semibold text-text-secondary">
+              مدت‌زمان
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {[10, 15, 20, 25, 30, 45].map((mins) => {
+                const active = draftMinutes === mins;
+                return (
+                  <button
+                    key={mins}
+                    type="button"
+                    onClick={() => setDraftMinutes(mins)}
+                    className={`min-h-[42px] rounded-2xl text-[13px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'glass-dark-pill'
+                        : 'border border-black/[0.08] bg-white/85 text-text-primary hover:bg-white'
+                    }`}
+                  >
+                    {formatMinutes(mins)}
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-text-secondary">
-                ساعت پیشنهادی
-              </label>
+          </div>
+
+          <div>
+            <label
+              htmlFor="edit-mission-time"
+              className="mb-2 block text-[13px] font-semibold text-text-secondary"
+            >
+              ساعت پیشنهادی
+            </label>
+            <div className="flex h-[50px] w-full items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white px-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus-within:border-black">
+              <Clock
+                className="h-4.5 w-4.5 shrink-0 text-text-secondary"
+                aria-hidden="true"
+              />
               <input
+                id="edit-mission-time"
                 type="time"
                 value={draftTime}
                 onChange={(e) => setDraftTime(e.target.value)}
                 dir="ltr"
-                className="min-h-[48px] w-full rounded-2xl border border-black/10 bg-white/80 px-4 text-[16px] text-text-primary focus:border-black focus:outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-end text-[16px] font-semibold text-text-primary focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-text-secondary">
+            <span className="mb-2 block text-[13px] font-semibold text-text-secondary">
               نوع زمان‌بندی
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 rounded-full border border-black/[0.06] bg-black/[0.05] p-1">
               {(['soft', 'hard'] as const).map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => setDraftDeadline(type)}
-                  className={`min-h-[46px] rounded-full border text-[13px] font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[42px] rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
                     draftDeadline === type
-                      ? 'glass-dark-pill border-transparent'
-                      : 'border-black/10 bg-white/70 text-text-secondary'
+                      ? 'glass-dark-pill'
+                      : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {type === 'soft' ? 'بازه پیشنهادی' : 'مهلت قطعی'}
@@ -234,9 +258,11 @@ export function MissionDetailScreen({ missionId }: { missionId: string }) {
             </div>
           </div>
 
-          <Button fullWidth onClick={() => void handleSaveEdit()}>
-            ذخیره تغییرات
-          </Button>
+          <div className="pt-1">
+            <Button fullWidth onClick={() => void handleSaveEdit()}>
+              ذخیره تغییرات
+            </Button>
+          </div>
         </div>
       </BottomSheet>
 

@@ -49,11 +49,23 @@
     font-family: inherit;
   }
 
-  /* Prevent iOS Safari auto-zoom on focus while keeping pinch-zoom accessible */
+  /* Prevent iOS Safari auto-zoom and WebKit grid overflow */
   input,
   textarea,
   select {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
     font-size: max(16px, 1rem);
+  }
+
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -226,8 +238,36 @@
   }
 }
 
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  0% {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease-out both;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-spatial-enter {
-  animation: spatial-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: spatial-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-float-gentle {

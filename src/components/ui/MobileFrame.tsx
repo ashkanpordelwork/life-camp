@@ -35,6 +35,8 @@ export function MobileFrame({
         <div className="relative z-10 flex h-full w-full flex-col overflow-hidden">
           {children}
         </div>
+        {/* Dedicated portal root so BottomSheets always render above BottomNav & stacking contexts */}
+        <div id="modal-root" className="pointer-events-none absolute inset-0 z-50" />
       </div>
     </div>
   );
