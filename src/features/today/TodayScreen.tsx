@@ -124,10 +124,10 @@ export function TodayScreen() {
             />
           </div>
           <img
-            src="./illustrations/today.jpg"
+            src="./illustrations/today.png"
             alt=""
             aria-hidden="true"
-            className="peep-art animate-float-gentle h-24 w-24 shrink-0 object-contain"
+            className="peep-art animate-float-gentle h-28 w-auto shrink-0 object-contain"
           />
         </div>
       </Card>
@@ -236,10 +236,10 @@ export function TodayScreen() {
       ) : (
         <Card tone="elevated" className="py-7 text-center">
           <img
-            src="./illustrations/done.jpg"
+            src="./illustrations/done.png"
             alt=""
             aria-hidden="true"
-            className="peep-art animate-float-gentle mx-auto h-36 w-36 object-contain"
+            className="peep-art animate-float-gentle mx-auto h-40 w-auto object-contain"
           />
           <h2 className="mt-2 text-[20px] font-bold text-text-primary">
             کارهای امروزت انجام شد

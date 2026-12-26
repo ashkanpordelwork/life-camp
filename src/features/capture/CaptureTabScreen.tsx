@@ -53,10 +53,10 @@ export function CaptureTabScreen() {
           </p>
         </div>
         <img
-          src="./illustrations/capture.jpg"
+          src="./illustrations/capture.png"
           alt=""
           aria-hidden="true"
-          className="peep-art animate-float-gentle h-24 w-24 shrink-0 object-contain"
+          className="peep-art animate-float-gentle h-28 w-auto shrink-0 object-contain"
         />
       </div>
 

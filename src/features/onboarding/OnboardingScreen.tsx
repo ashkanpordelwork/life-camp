@@ -126,10 +126,10 @@ export function OnboardingScreen() {
               <Badge tone="primary">شروع کمپ جدید</Badge>
             </div>
             <img
-              src="./illustrations/welcome.jpg"
+              src="./illustrations/welcome.png"
               alt=""
               aria-hidden="true"
-              className="peep-art animate-float-gentle mx-auto h-40 w-40 object-contain"
+              className="peep-art animate-float-gentle mx-auto h-44 w-auto object-contain"
             />
             <h2 className="text-center text-[26px] font-bold leading-10 text-text-primary">
               هر بار، فقط یک قدم.

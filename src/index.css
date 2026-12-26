@@ -246,11 +246,10 @@
   animation: pulse-halo 2.8s ease-in-out infinite;
 }
 
-/* Open Peeps ink-on-white blend cleanly over frosted monochrome glass */
+/* True transparent RGBA Open Peeps PNGs floating cleanly over Spatial glass */
 .peep-art {
-  mix-blend-mode: multiply;
-  filter: contrast(1.06);
   user-select: none;
   pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.08));
 }
 
